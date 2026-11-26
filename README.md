@@ -10,7 +10,7 @@ Live: **https://hodlisland.com/flap** (BNB Testnet, test BNB, nothing here is re
 
 1. Open https://hodlisland.com/flap. Every coin launched on Flap's Pool Launch on BNB Testnet is an island, read from the chain itself.
 2. Press **New coin**, the first chip of the row (the gold "new" at the end of the row on a phone). That is the mint: name a coin, hold the gold key to strike it, choose the round, press RAISE IT. One transaction from your own wallet, `Portal.newLauncher(factory, config)`.
-3. The lens flies to the new island. It says how its round stands, and its flag flies as far up its mast as the round is full.
+3. The struck coin leaves the anvil for the sea, and the sea answers: the new island comes up out of the water, mast first with the coin on its top. It says how its round stands, and its flag flies as far up its mast as the round is full.
 4. Press **BUY**. It is the same desk and the same pump as on any coin, counting in tBNB: 10%, 25%, 50% or MAX of what your wallet can put in. Slide. While your wallet and the chain do their part, your animal keeps pumping.
 5. The buy-in that fills the round launches the coin in the same transaction. The flag reaches the top, fireworks go up in the coin's colours, and everyone who bought in leaves the dock for where the chain says they are: **0.618× of what they paid, under the water line**, rising every second as their share unlocks, through the line at 61.8% unlocked, to **1.618×** when all of it is out.
 6. BUY has become **CLAIM**. It opens one card: what a claim is worth now, what waiting is worth, CLAIM NOW or WAIT.
@@ -30,6 +30,7 @@ A wallet on BNB Testnet is needed for steps 2, 4 and 6. Looking needs nothing.
 | [`app/api/_flap.mjs`](app/api/_flap.mjs) | The reading of the chain: the Portal's launch log, each pool's reserves and trades, each coin's transfers, and each of our Launchers' state, answered in the shapes the app's islands are made of |
 | [`app/excerpts/buy-desk-and-claim.js`](app/excerpts/buy-desk-and-claim.js) | The buy desk on an island that is still raising, and the claim card |
 | [`app/excerpts/launch-verbs.js`](app/excerpts/launch-verbs.js) | The buy-in, the wait on the planks, the lift-off at the launch, the height while a share unlocks, the claim |
+| [`app/excerpts/the-island-rises.js`](app/excerpts/the-island-rises.js) | A raised coin's island coming up out of the sea |
 | [`checks/`](checks) | The checks each of those was built against |
 | [`HISTORY.md`](HISTORY.md) | What was committed on the hackathon's day, and when |
 
@@ -37,7 +38,7 @@ A wallet on BNB Testnet is needed for steps 2, 4 and 6. Looking needs nothing.
 
 The island itself: the sea, the sky, the cast and their balloons, the light, the fish. That is a procedural 3D engine the studio has been growing for more than a year, it is the studio's own, and it is not part of this entry. The live build is the whole app, and anyone can use it. This repository is every line that bears on what the Flap track asks for: the Launcher Factory, the launch on BNB Testnet, and the custom launch interface.
 
-Two consequences, said plainly. The two files in `app/excerpts/` are parts of larger files and do not run alone. The checks in `checks/` drive the whole app in a browser, so they run in the private repository and are here to be read.
+Two consequences, said plainly. The files in `app/excerpts/` are parts of larger files and do not run alone. The checks in `checks/` drive the whole app in a browser, so they run in the private repository and are here to be read.
 
 ## The mechanism (the Launcher)
 
@@ -75,7 +76,7 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 
 **Here before the hackathon** (the app's repository began on 10 November 2026, on art that is older): the sea of islands on five chains with play money, the balloons and their heights, the buy desk and its pump, selling, the Map, the Board, the Passport, the share cards.
 
-**Made for the hackathon**, on 26 November (see [`HISTORY.md`](HISTORY.md)):
+**Made for the hackathon**, on 26 and 27 November (see [`HISTORY.md`](HISTORY.md)):
 
 - The Launcher, the Launcher Factory and their tests.
 - The Launches sea: Flap's testnet launches as islands, read from the chain.
@@ -90,6 +91,7 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 - [`checks/buyin.mjs`](checks/buyin.mjs): ten cases of the buy-in with a stand-in wallet that keeps what it was asked: the transaction's address, selector and wei; the keys under a huge wallet, a small one, a capped round; a wallet that has not connected; no wallet at all.
 - [`checks/roost.mjs`](checks/roost.mjs): the launch, the height each second against `1.618 × unlocked`, the crossing of the line, the claim's transaction, coming back, and a coin of a million tokens read through the door real coins come in by.
 - [`checks/mint-check.js`](checks/mint-check.js): the strike and the raise, by real presses.
+- [`checks/born.js`](checks/born.js): the island set down under the water, held a beat, raised without ever sinking back, at rest inside six seconds. [`checks/coin-move.js`](checks/coin-move.js): the struck coin drawn on the anvil whatever page it was last on.
 - The whole journey, on a copy of BNB Testnet with the real Portal and the factory above: the mint (418,436 gas), a buy-in of the whole round and the launch in that same transaction (4.54M gas), the height read against the Launcher's own figure three times on the way up (0.648 against its 0.648, 0.810 against 0.808, 1.041 against 1.045), a claim past the line (258,260 gas); and again with the whole unlock waited out and the claim made at the end (all 618,000 tokens of the share handed over).
 - Asked of the real testnet with nothing sent: the mint's own transaction through the factory above would go through (446,294 gas).
 

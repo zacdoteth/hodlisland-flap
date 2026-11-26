@@ -1,6 +1,7 @@
 // FUWARI · THE MINT's check: a steps script for the harness lens, run in the page itself with real pointer events on the real keys.
 //
 //   node test/shot.mjs fuwari.html out.png --w 402 --h 716 --dpr 2 --gpu --touch --flags nointro.mint=mock --wait 8000 --steps "$(cat test/mint-check.js)" --quiet
+//   and on a laptop's short window:   … --w 1280 --h 720 --dpr 1 --gpu --flags nointro.mint=mock …   (no --touch)
 //
 // It answers with one line of JSON: every rule by name, true or false, and `bad`, the names that failed. What it holds the mint to:
 //   the ticker is made from the name      as it is typed, until the player edits the ticker; then it is theirs
@@ -39,6 +40,7 @@
   // the raise walks its steps in order, then the mint is shut and the draft gone
   const floor = await MINT.floor(); out.floorIsKnown = !!(floor && floor.min > 0); out.threeTargets = !!(await until(() => document.querySelectorAll('#mint [data-k=target] button[data-v]').length === 3, 2000));
   // a cap on what one wallet may put in: three chips, none chosen for the player but "no cap"; a tenth of the round is sent as a tenth of the round
+  { const fp = q('#mint .mnFine'), key = q('#mnRaise'); out.finePrintEnds = fp ? Math.round(fp.getBoundingClientRect().bottom) : -1; out.theFinePrintIsOnTheGlass = !!fp && fp.getBoundingClientRect().bottom <= innerHeight + 0.5 && key.getBoundingClientRect().bottom < fp.getBoundingClientRect().top + 4; }      /* (at 1280 x 720, a laptop's short window, its last line ran 20 px off the foot of the glass: run this check there too) */
   { const cs = [...document.querySelectorAll('#mint [data-k=cap] button[data-v]')]; out.capChips = cs.length === 3 && cs[0].getAttribute('aria-pressed') === 'true' && +cs[0].dataset.v === 0; const tenth = cs.find((b) => +b.dataset.v === 0.1); if (tenth) tenth.click(); await wait(80); out.capTaken = MINT.draft.cap === 0.1; }
   q('#mnRaise').click(); out.steps = await until(() => (MINT.on ? null : MINT.log.join(',')), 9000) || MINT.log.join(','); out.stepsInOrder = out.steps === 'wallet,picture,salt,sign,sent,mined';
   out.capSent = !!MINT.sent && Math.abs(MINT.sent.walletCap - MINT.sent.target * 0.1) < 1e-9 && MINT.sent.target > 0;
