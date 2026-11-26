@@ -101,6 +101,7 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 - After a launch, BUY on that coin is play money like any coin on the sea: trading a launched token through the Portal is not wired here.
 - A capped round was checked with a stand-in wallet, not on the copy of the chain.
 - The Launcher's BNB payout at the end of the unlock is not shown in the app.
+- The sea is read from a public node, which keeps about three days of logs (the office reads back 540,000 blocks). A launch older than that leaves the Launches sea, and a round that missed its target leaves it six hours after it closed. An archive node or an indexer behind the office would keep them; the launch's own transactions are on the chain either way.
 
 ## Rights
 
