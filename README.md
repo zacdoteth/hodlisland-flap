@@ -70,7 +70,9 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 | Launcher Factory, the one the mint strikes through | [`0x95d1Da5d8A6d6e952cF972751D8DEEA192FC9444`](https://testnet.bscscan.com/address/0x95d1Da5d8A6d6e952cF972751D8DEEA192FC9444) |
 | Launcher Factory, the earlier build (its rounds are still read) | [`0xeDCA25A043a10A1aC19D230C73Fb1EA3Dfe6DEfe`](https://testnet.bscscan.com/address/0xeDCA25A043a10A1aC19D230C73Fb1EA3Dfe6DEfe) |
 | A round opened through the earlier factory (it closed unfilled) | ZAC, Launcher `0x5227d90dD4e0526aFd0FF181A765Bc5614AE249b` |
-| A complete launch made from this app | *not yet: the transactions are written here when it is done* |
+| **A complete launch made from this app**, 27 Nov 2026 | **$HODL**. Launcher [`0xc10302d6c3c08cb20320e6eb4a29caee46bd30f9`](https://testnet.bscscan.com/address/0xc10302d6c3c08cb20320e6eb4a29caee46bd30f9), token [`0x6d2a218eab55f9ea0092293bff14f569d1b47777`](https://testnet.bscscan.com/address/0x6d2a218eab55f9ea0092293bff14f569d1b47777), pool `0x0507e17ace545bc32d2f4c26ce42c7bd654b40dc` |
+| 1. The round is made | `Portal.newLauncher`, 0.005 tBNB, 498,121 gas: [`0xe15f5b93…f3598b`](https://testnet.bscscan.com/tx/0xe15f5b937275a5bd9851215ffbcf36bc6c2a2b0beb2c1c7858ec9d2400f3598b) |
+| 2. The buy-in that fills it launches it | `contribute()`, 2.81 tBNB, 4,373,690 gas, the token launched in this same transaction: [`0x99218541…449900`](https://testnet.bscscan.com/tx/0x992185419de08c679c34ecff0c0cef8df7558ec1131956b8287616e8af449900) |
 
 ## What is new, and what was here before
 
@@ -93,11 +95,11 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 - [`checks/mint-check.js`](checks/mint-check.js): the strike and the raise, by real presses.
 - [`checks/born.js`](checks/born.js): the island set down under the water, held a beat, raised without ever sinking back, at rest inside six seconds. [`checks/coin-move.js`](checks/coin-move.js): the struck coin drawn on the anvil whatever page it was last on.
 - The whole journey, on a copy of BNB Testnet with the real Portal and the factory above: the mint (418,436 gas), a buy-in of the whole round and the launch in that same transaction (4.54M gas), the height read against the Launcher's own figure three times on the way up (0.648 against its 0.648, 0.810 against 0.808, 1.041 against 1.045), a claim past the line (258,260 gas); and again with the whole unlock waited out and the claim made at the end (all 618,000 tokens of the share handed over).
+- **Made for real on BNB Testnet on 27 Nov 2026**, from the live site with the demo wallet: the mint's transaction and the buy-in that filled the round and launched $HODL in the same transaction (the two links in the table above).
 - Asked of the real testnet with nothing sent: the mint's own transaction through the factory above would go through (446,294 gas).
 
 ## What is not done
 
-- A launch made from this app with a real wallet on the real testnet. Everything above was rehearsed on a copy of the chain; the row in the table is empty until it is done.
 - After a launch, BUY on that coin is play money like any coin on the sea: trading a launched token through the Portal is not wired here.
 - A capped round was checked with a stand-in wallet, not on the copy of the chain.
 - The Launcher's BNB payout at the end of the unlock is not shown in the app.
