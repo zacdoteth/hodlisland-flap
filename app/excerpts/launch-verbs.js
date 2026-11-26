@@ -1,0 +1,52 @@
+// EXCERPT of the app's src/30-verbs.js (lines 163 to 211 at commit bd56357): the buy-in, the wait on the planks, the lift-off at the launch,
+// the height while a share unlocks, and the claim. The rest of that file is the game's own verbs and stays in the private engine, so this does not run alone.
+
+  /* THE BUY-IN IS A BUY (26 Nov 2026, the BNB Bangkok hackathon; Zac, of the sheet a raising island's BUY first opened: "should the buy in look more like our normal buy on the
+     bottom right with the calculator and show your character pumping the balloon?!"). Yes: buying in to a round is the same verb, so it is the same key, the same desk and the
+     same pump, and only two things are different because they are true. What is spent is test BNB from the player's own wallet, so the desk counts in tBNB and the wallet is
+     asked once, for the one transaction (LAUNCH.buyIn, 48-launch.js); and a round has no price yet, so nothing can lift: the balloon comes to him filled and he stands on the
+     planks with it tied, "moored", until the round launches. The wait for the wallet and for the chain is not a spinner: he keeps pumping, a stroke a breath, for as long as
+     it takes, and the BUY key says where the transaction is. A wallet that says no lets the air out, as CANCEL does. What this device has put in is kept by launcher in the
+     store (raises), so he is found with his balloon when the island is come back to; it is the device's memory and no more, and the chain is the truth of it.
+     share: the buyers of a round share 61.8% of the supply between them, by what each put in. ?buyin=sheet is the sheet, ?buyin=pad the launch page */
+  V.moorOf = (b) => { const f = b && b.facts, p = f && f.pre, r = p && p.launcher && STORE.s.raises ? STORE.s.raises[String(p.launcher).toLowerCase()] : null; return r && r.t > 0 ? { t: r.t, part: r.t / Math.max(p.target || 0, 1e-9) } : null; };
+  /* AFTER THE LAUNCH (26 Nov 2026, the BNB Bangkok hackathon). The house's launcher holds the buyers' coins, 61.8% of the supply, and unlocks them evenly: 38.2% of a share
+     at the launch, all of it at "dawn". A claim can be made once, at any time: early, it takes only what has unlocked and leaves the rest to those who wait. The pool opens
+     with the other 38.2% of the supply against the whole raise, so a share is worth 1.618 of what was paid for it when all of it is out, and 0.618 at the launch. Height is
+     price ÷ average buy, and that is all this is: at the launch whoever bought in leaves the planks and hangs at 0.618×, UNDER the line, in a mask and snorkel like anyone
+     at a loss; and with nothing but time passing they rise, through the line when 61.8% has unlocked, to 1.618× at dawn. Nothing is nudged: the height is 1.618 × the
+     unlocked part × how the price has moved since the pool opened, read every frame from the launcher's own two clocks (so it is a climb and never a step). The
+     launcher's own row for that wallet, when the office has read it, is marked as you (14-harbour.js), so the hero stands in its place. The balloon fills as the share unlocks. While they wait, BUY is CLAIM (the sheet,
+     41-sheets.js): what a claim would hand them now, what waiting hands them, one gold key, one transaction from their own wallet. Claimed, the balloon is let go as in any
+     sale: a parachute and confetti over the line, a swim and a wring under it. That is the launcher's whole lesson told with no words: paper hands get wet. */
+  V.roostOf = (b) => { const f = b && b.facts, o = f && !f.pre && f.ours, r = o && o.launcher && STORE.s.raises ? STORE.s.raises[String(o.launcher).toLowerCase()] : null; return r && r.t > 0 && !r.flown ? { t: r.t, part: r.t / Math.max(o.target || 0, 1e-9), launcher: String(o.launcher).toLowerCase(), who: r.who || '' } : null; };
+  V.roostM = (b) => { const o = b && b.facts && b.facts.ours; if (!o) return null; const now = Date.now(), px = b.price || b.facts.price || 0; if (!V._ru || V._ru.id !== b.id) V._ru = { id: b.id, u: o.unlocked, at: now, p0: 0 }; else if (V._ru.u !== o.unlocked) { V._ru.u = o.unlocked; V._ru.at = now; }
+    const span = Math.max(1000, o.dawnAt - o.launchedAt), u = Math.min(1, V._ru.u + (V._ru.u < 1 ? (0.618 * (now - V._ru.at)) / span : 0));
+    return { m: PHI * u * (o.open > 0 && px > 0 ? px / o.open : 1), u }; };      /* (o.open: the price the pool opened at, said by the office with the launch. It was first worked back from the launcher's own row for the wallet and the feed's last reading of the unlock, two readings seconds apart, and stood 4% high in rehearsal) */
+  const roostRad = (part, u) => radiusIn(part) * (0.72 + 0.28 * u);
+  V.liftOff = (b, ro) => { const rm = V.roostM(b) || { m: 0.618, u: 0.382 }; V.roost = H.roost = true; V._up = true; H.m = rm.m; H.u = Math.log10(Math.max(rm.m, 1e-9)); H.onPier = false; H.state = 'aloft'; H.vy = H.lift = 6.5; H.stop = 0.16; H.pulse = 1; H.radT = roostRad(ro.part, rm.u);
+    H.poseT = { squash: 1 }; setTimeout(() => { if (H.poseT && H.poseT.squash) H.poseT = { strain: 0.9 }; }, 160); setTimeout(() => { if (H.poseT && H.poseT.strain) H.poseT = {}; }, 520);      /* (the crouch and the stretch of any lift-off) */
+    { const hu = b.facts.hue || [42, 30]; H.balloonAt(tmp); tmp.y -= H.rad * 0.9; SPARKS.ring(tmp, ['#' + hsl(hu[0], 0.9, 0.62).getHexString(), '#' + hsl(hu[1], 0.85, 0.66).getHexString(), '#fff3b0'], 18); }
+    say('roost', true); say('launchedIn', { id: b.id, m: rm.m }); haptic('medium'); };
+  V.claim = async (step) => { const b = cur(), ro = b && V.roostOf(b); if (!ro || V.busy || V.phase !== 'idle' || typeof LAUNCH === 'undefined') return false; V.busy = true;
+    try { await LAUNCH.claim(ro.launcher, step); } catch (x) { V.busy = false; throw x; }
+    STORE.set('raises', { ...(STORE.s.raises || {}), [ro.launcher]: { ...(STORE.s.raises || {})[ro.launcher], flown: true, flownAt: Date.now(), flownM: H.m } }); V.busy = false;
+    if (cur() !== b) return true; V.roost = H.roost = false; V.lastPop = null; say('roost', false); say('claimed', { id: b.id, m: H.m }); b.dirty = true; V.ceremony({ m: H.m }, H.u); return true; };
+  /* A ROUND HAS ITS OWN SCALE (26 Nov 2026, Zac, an hour after the desk went up on his own raise: "whys the balloon sooo large lmaooo"). A balloon is its holder's share of the
+     coin, on a scale made for coins that thousands hold, where 2% of the supply is a whale and fills the sky. In a round of 3 tBNB a buy-in of 0.1 IS 2% of the supply, so
+     every buy-in was a whale's balloon, and under the desk's close lens it covered a third of the glass. In a round the balloon is your part of the ROUND, on a gentler
+     curve: a hundredth of the round is a balloon like any small buy's (0.35), a third of it is a big one (0.59), and whoever fills a whole round alone holds the biggest (0.8),
+     half the coin scale's biggest (1.6), so that even that one stands whole in the desk's lens. Still the law: a bigger part is a bigger balloon, always, and the same part
+     is the same size for everyone */
+  const radiusIn = (part) => clamp(0.3 + 0.5 * Math.sqrt(Math.max(part, 0)), 0.3, 0.8); V.radiusIn = radiusIn;
+  V.buyIn = async (pre, tbnb, fill) => { const b = cur(); if (V.phase !== 'typing' || V.busy || !b || !pre || typeof LAUNCH === 'undefined') return false; const key = String(pre.launcher).toLowerCase(), was = V.moorOf(b);
+    V.busy = true; V.phase = 'signing'; V.amount = tbnb; V.step = 'wallet'; H.pose.pedal = 0; say('phase', V.phase);
+    try { await LAUNCH.buyIn(pre.launcher, tbnb, (st) => { V.step = st; say('step', st); }, fill); }
+    catch (x) { V.busy = false; V.step = ''; say('refused', { wallet: (x && x.message) || '' }); if (cur() === b && V.phase === 'signing') V.cancel('refused'); return false; }
+    STORE.set('raises', { ...(STORE.s.raises || {}), [key]: { t: Math.round(((was ? was.t : 0) + tbnb) * 1e9) / 1e9, at: Date.now(), id: b.id, who: (typeof LAUNCH !== 'undefined' && LAUNCH.me) || ((STORE.s.raises || {})[key] || {}).who || '' } }); V.busy = false; V.step = '';      /* (who: the wallet it was sent from, so that after the launch its own row in the launcher's book is known for you) */
+    if (cur() !== b) { say('boughtIn', { launcher: key, tbnb, fill: !!fill, id: b.id }); return true; }      /* (he has flown on while the chain worked: the round has it, the device remembers it, and he is found with his balloon when he comes back) */
+    V.phase = 'idle'; V.amount = 0; V.shown = 0; V.kick = 0; H.poseT = {}; H.swell = 0; H.pose.pedal = 0; const mo = V.moorOf(b);
+    if (!H.holding) { H.state = 'moored'; H.onPier = true; H.balOn = true; } if (mo) H.radT = radiusIn(mo.part); H.pulse = 1;      /* (it leaves the nozzle for his hand: THE HAND-OFF, in HERO.update) */
+    say('phase', V.phase); say('boughtIn', { launcher: key, tbnb, fill: !!fill, id: b.id }); haptic('medium');
+    setTimeout(() => { if (cur() !== b || !H.balOn) return; const hu = b.facts.hue || [42, 30]; H.balloonAt(tmp); tmp.y -= H.rad * 0.9; SPARKS.ring(tmp, ['#' + hsl(hu[0], 0.9, 0.62).getHexString(), '#' + hsl(hu[1], 0.85, 0.66).getHexString(), '#fff3b0'], 18); SPARKS.star(H.balloonAt(tmp)); H.cheer(1.5); }, 520);      /* (the same ring of glints a buy gets, when the balloon has reached his hand, and the face of joy: the same for 0.01 and for the whole round) */
+    return true; };
