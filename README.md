@@ -21,6 +21,26 @@ Live: **https://hodlisland.com/flap** (BNB Testnet, test BNB, nothing here is re
 
 These are stills from the film. Its launch scenes were filmed on a copy of BNB Testnet (the real Portal, our factory) and say so on the screen; the $HODL launch linked above is the real one.
 
+## Against the Flap track's three criteria
+
+**1. The mechanism: paper hands pay diamond hands, twice.**
+
+- Buyers fund a round together. Nothing launches until the target is met; if the deadline passes first, everyone takes their BNB back.
+- The buy-in that fills the round launches a Flap **tax token** in the same transaction (`Portal.launchTaxTokenV2`, 3% on a buy and 5% on a sale, for 30 days). The whole raise and 38.2% of the supply seed the pool; the other 61.8% is held by the Launcher for the buyers.
+- **Tokens.** A share unlocks in a straight line, from 38.2% at the launch to all of it at the end. Claim before the end and you receive `share × unlocked`; the rest of your share is left behind. Claim at the end and you receive your whole share, plus your part of everything the early leavers left.
+- **BNB.** 38.2% of the trading tax is sent to the Launcher as BNB (the other 61.8% deepens the pool). Everyone who waited to the end splits it by what they put in, for as long as the tax keeps arriving. Whoever claimed early has no part in it. So every time a paper hand sells, part of the tax on that sale is paid to the people who held.
+- Two choices that make it hold. The BNB goes through Flap's MARKETING slot to the Launcher itself, not the DIVIDEND slot, because the dividend tracker would pay nothing to the 61.8% still waiting in the Launcher. And what early leavers forfeit is paid at the end, not as it happens, so that one stake split across many wallets earns exactly what it would have as one.
+- The app shows all of it as one height: a buyer hangs at 0.618× of what they paid at the launch, under the water line, and rises every second to 1.618×.
+
+**2. A complete launch, and the source.** $HODL is a tax token launched on BNB Testnet from this app on 27 Nov 2026 (the two transactions are linked above). The Launcher, the Launcher Factory and their tests are here in full, under [`contracts/`](contracts); the page's own launch code is under [`app/`](app).
+
+**3. Launcher UI and Vault UI.**
+
+| | Where |
+|---|---|
+| **Launcher UI**: make a round, buy in, the launch, claim, take back | **https://hodlisland.com/flap**: the mint (New coin), the BUY desk on a raising island, the claim card. Also the launch page, **https://hodlisland.com/pad** |
+| **Vault UI**: the BNB the trading tax pays those who waited (what has arrived, your part, Collect) | **https://hodlisland.com/pad** today: it reads the Launcher's `bnbAtDawn`, `collectable` and `collected`, and its gold Collect key calls `collect()`. On the islands at `/flap` the BNB side is not shown yet |
+
 ## See it in two minutes
 
 1. Open https://hodlisland.com/flap. Every coin launched on Flap's Pool Launch on BNB Testnet is an island, read from the chain itself.
