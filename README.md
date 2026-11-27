@@ -6,6 +6,21 @@ BNB Chain hackathon, Bangkok, 25 to 27 November 2026. Flap track.
 
 Live: **https://hodlisland.com/flap** (BNB Testnet, test BNB, nothing here is real money).
 
+**The film (2 min 25 s):** [watch or download](https://github.com/zacdoteth/hodlisland-flap/releases/download/film/hodl-island-film.mp4)
+
+**A complete launch made from this app on BNB Testnet, 27 Nov 2026: $HODL.** [The round is made](https://testnet.bscscan.com/tx/0xe15f5b937275a5bd9851215ffbcf36bc6c2a2b0beb2c1c7858ec9d2400f3598b) through `Portal.newLauncher`, and [the buy-in that fills it launches the token](https://testnet.bscscan.com/tx/0x992185419de08c679c34ecff0c0cef8df7558ec1131956b8287616e8af449900) in the same transaction. Launcher [`0xc10302d6…30f9`](https://testnet.bscscan.com/address/0xc10302d6c3c08cb20320e6eb4a29caee46bd30f9), token [`0x6d2a218e…7777`](https://testnet.bscscan.com/address/0x6d2a218eab55f9ea0092293bff14f569d1b47777).
+
+| | |
+|---|---|
+| ![The Launches sea, with the New coin key ringed](docs/2-start-here-new-coin.jpg) | ![The mint: a blank on the anvil under the die](docs/3-the-mint.jpg) |
+| Where it starts: **New coin**, the first key of the row | The mint: name a coin, hold to strike it |
+| ![The new island's mast and lamp breaking the surface](docs/4-the-island-rises.jpg) | ![The buy desk on a raising island, in tBNB](docs/5-the-buy-that-fills-the-round.jpg) |
+| Raised: its island comes up out of the sea | The same BUY desk and pump as any coin, counting in tBNB |
+| ![Everyone who bought in, rising as their share unlocks](docs/6-the-unlock-as-a-height.jpg) | ![The claim card: now, or wait](docs/7-the-claim.jpg) |
+| The unlock as a height: from 0.618× under the line to 1.618× | One card: claim now, or wait |
+
+These are stills from the film. Its launch scenes were filmed on a copy of BNB Testnet (the real Portal, our factory) and say so on the screen; the $HODL launch linked above is the real one.
+
 ## See it in two minutes
 
 1. Open https://hodlisland.com/flap. Every coin launched on Flap's Pool Launch on BNB Testnet is an island, read from the chain itself.
