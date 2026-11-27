@@ -38,8 +38,8 @@ These are stills from the film. Its launch scenes were filmed on a copy of BNB T
 
 | | Where |
 |---|---|
-| **Launcher UI**: make a round, buy in, the launch, claim, take back | **https://hodlisland.com/flap**: the mint (New coin), the BUY desk on a raising island, the claim card. Also the launch page, **https://hodlisland.com/pad** |
-| **Vault UI**: the BNB the trading tax pays those who waited (what has arrived, your part, Collect) | **https://hodlisland.com/pad** today: it reads the Launcher's `bnbAtDawn`, `collectable` and `collected`, and its gold Collect key calls `collect()`. On the islands at `/flap` the BNB side is not shown yet |
+| **Launcher UI**: make a round, buy in, the launch, claim, take back | **https://hodlisland.com/flap**: the mint (New coin), the BUY desk on a raising island, the claim card |
+| **Vault UI**: the BNB the trading tax pays those who waited (what has arrived, your part, Collect) | Being added to the island at `/flap` on 27 Nov; until this line changes it is not on the glass. The contract side is complete and tested: `bnbAtDawn`, `collectable`, `collect()` |
 
 ## See it in two minutes
 
@@ -121,7 +121,6 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 - Buying in to a round at the ordinary desk and pump, with the player's own wallet.
 - The launch as a moment, the unlock as a height, and the claim.
 - The flag that climbs its mast as a round fills.
-- A second launch interface on the same factory, at https://hodlisland.com/pad.
 
 ## How it was checked
 
