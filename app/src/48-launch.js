@@ -73,6 +73,16 @@ const LAUNCH = (() => {
   /* WHAT THE WALLET HOLDS, for the desk (THE DESK ON A RAISING ISLAND, 41-sheets.js): asked of the wallet itself, read and nothing more. Without `ask` not a word is shown to
      the player: a wallet that has not met this page answers with no account, and that is said back ({ off }); one on another chain says so ({ wrong }); a browser with no
      wallet at all, { none }. With `ask` the wallet's own "connect" comes up, and its change of chain, exactly as before a transaction (hands) */
+  /* THE VAULT (27 Nov 2026; the Flap track's own words for it: "a Launcher UI + Vault UI"). The launcher is also where the token's tax goes: 38.2% of every trade's tax arrives there as BNB for the
+     round's buyers who waited to the end of the unlock. What a wallet's part of it is, is the launcher's own answer, asked through that wallet with no word to the player: bnbAtDawn(address), what
+     it is still owed from the tax so far; collectable(address), what it can take in this block (nothing before the unlock ends); collected(address), what it has taken. L.collect sends collect() */
+  L.vault = async (launcher, ask) => { const eth = wallet(); if (!eth) return { none: true }; let acct = null;
+    if (ask) acct = (await hands(() => {})).acct; else { try { const a = await eth.request({ method: 'eth_accounts' }); acct = a && a[0]; } catch (e) {} }
+    if (!acct) return { off: true }; acct = String(acct).toLowerCase(); let chain = 0; try { chain = parseInt(await eth.request({ method: 'eth_chainId' }), 16); } catch (e) {}
+    if (chain !== 97) return { acct, wrong: true }; if (!/^0x[0-9a-f]{40}$/i.test(String(launcher || ''))) return { acct, unread: true };
+    const arg = acct.slice(2).padStart(64, '0'), call = async (sel) => { try { const r = await eth.request({ method: 'eth_call', params: [{ to: launcher, data: sel + arg }, 'latest'] }); return r && r.length >= 66 ? Number(BigInt(r) / 10000000000n) / 1e8 : 0; } catch (e) { return null; } };
+    const [atDawn, ready, taken] = await Promise.all([call('0x3f01fe1c'), call('0x6aa0fddc'), call('0x38e43840')]); L.me = acct;
+    return atDawn === null ? { acct, unread: true } : { acct, atDawn, ready: ready || 0, taken: taken || 0 }; };
   L.purse = async (ask, launcher) => { const eth = wallet(); if (!eth) return { none: true }; let acct = null;
     if (ask) acct = (await hands(() => {})).acct; else { try { const a = await eth.request({ method: 'eth_accounts' }); acct = a && a[0]; } catch (e) {} }
     if (!acct) return { off: true }; acct = String(acct).toLowerCase(); let chain = 0; try { chain = parseInt(await eth.request({ method: 'eth_chainId' }), 16); } catch (e) {}

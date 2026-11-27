@@ -39,7 +39,7 @@ These are stills from the film. Its launch scenes were filmed on a copy of BNB T
 | | Where |
 |---|---|
 | **Launcher UI**: make a round, buy in, the launch, claim, take back | **https://hodlisland.com/flap**: the mint (New coin), the BUY desk on a raising island, the claim card |
-| **Vault UI**: the BNB the trading tax pays those who waited (what has arrived, your part, Collect) | Being added to the island at `/flap` on 27 Nov; until this line changes it is not on the glass. The contract side is complete and tested: `bnbAtDawn`, `collectable`, `collect()` |
+| **Vault UI**: the BNB the trading tax pays those who waited (what has arrived, your part, Collect) | **https://hodlisland.com/flap**: the gold **vault** key on the rail of any island launched through our factory (the page lands on $HODL). One card: what the tax has paid in, where the tax goes, your wallet's part read from the Launcher (`bnbAtDawn`, `collectable`, `collected`), and COLLECT, which sends `collect()`. Code: [`app/excerpts/the-vault.js`](app/excerpts/the-vault.js), [`app/src/48-launch.js`](app/src/48-launch.js) |
 
 ## See it in two minutes
 
@@ -66,6 +66,7 @@ A wallet on BNB Testnet is needed for steps 2, 4 and 6. Looking needs nothing.
 | [`app/excerpts/buy-desk-and-claim.js`](app/excerpts/buy-desk-and-claim.js) | The buy desk on an island that is still raising, and the claim card |
 | [`app/excerpts/launch-verbs.js`](app/excerpts/launch-verbs.js) | The buy-in, the wait on the planks, the lift-off at the launch, the height while a share unlocks, the claim |
 | [`app/excerpts/the-island-rises.js`](app/excerpts/the-island-rises.js) | A raised coin's island coming up out of the sea |
+| [`app/excerpts/the-vault.js`](app/excerpts/the-vault.js) | The vault: what the trading tax has paid the holders, a wallet's part, COLLECT |
 | [`checks/`](checks) | The checks each of those was built against |
 | [`HISTORY.md`](HISTORY.md) | What was committed on the hackathon's day, and when |
 
@@ -127,6 +128,7 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 - [`checks/buyin.mjs`](checks/buyin.mjs): ten cases of the buy-in with a stand-in wallet that keeps what it was asked: the transaction's address, selector and wei; the keys under a huge wallet, a small one, a capped round; a wallet that has not connected; no wallet at all.
 - [`checks/roost.mjs`](checks/roost.mjs): the launch, the height each second against `1.618 × unlocked`, the crossing of the line, the claim's transaction, coming back, and a coin of a million tokens read through the door real coins come in by.
 - [`checks/mint-check.js`](checks/mint-check.js): the strike and the raise, by real presses.
+- [`checks/vault.mjs`](checks/vault.mjs): the vault's key only on our own launches, its card, a wallet's part, `collect()` with no value to the Launcher, the unlock not yet over, a wallet that was never in the round, no wallet at all. [`checks/flap-order.mjs`](checks/flap-order.mjs): the Launches sea's order, asked of the real testnet.
 - [`checks/born.js`](checks/born.js): the island set down under the water, held a beat, raised without ever sinking back, at rest inside six seconds. [`checks/coin-move.js`](checks/coin-move.js): the struck coin drawn on the anvil whatever page it was last on.
 - The whole journey, on a copy of BNB Testnet with the real Portal and the factory above: the mint (418,436 gas), a buy-in of the whole round and the launch in that same transaction (4.54M gas), the height read against the Launcher's own figure three times on the way up (0.648 against its 0.648, 0.810 against 0.808, 1.041 against 1.045), a claim past the line (258,260 gas); and again with the whole unlock waited out and the claim made at the end (all 618,000 tokens of the share handed over).
 - **Made for real on BNB Testnet on 27 Nov 2026**, from the live site with the demo wallet: the mint's transaction and the buy-in that filled the round and launched $HODL in the same transaction (the two links in the table above).
@@ -136,7 +138,7 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 
 - After a launch, BUY on that coin is play money like any coin on the sea: trading a launched token through the Portal is not wired here.
 - A capped round was checked with a stand-in wallet, not on the copy of the chain.
-- The Launcher's BNB payout at the end of the unlock is not shown in the app.
+- Nobody has traded $HODL's pool yet, so no tax has arrived and its vault stands at 0. COLLECT was rehearsed against the real $HODL Launcher on a copy of the chain (0.02 BNB sent to it as tax would be: the page read it, collected it, 152,095 gas), not yet made on the testnet itself.
 - The sea is read from a public node, which keeps about three days of logs (the office reads back 540,000 blocks). A launch older than that leaves the Launches sea, and a round that missed its target leaves it six hours after it closed. An archive node or an indexer behind the office would keep them; the launch's own transactions are on the chain either way.
 
 ## Rights

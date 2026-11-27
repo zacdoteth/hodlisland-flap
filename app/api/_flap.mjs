@@ -160,14 +160,14 @@ export const factory = () => String(process.env.FLAP_FACTORY || DOOR.factory || 
 /* (the house's earlier factory, the build of the launcher before it paid BNB out at dawn: launches made through it stay on the sea and can be bought into and claimed, and
    nothing new is struck through it. The mint strikes through `factory()`, the one the launch page was last pulled with) */
 const EARLIER = ['0xedca25a043a10a1ac19d230c73fb1ea3dfe6defe'], ourFactories = () => { const f = factory(); return [f, ...EARLIER.filter((x) => x !== f)].filter((x) => /^0x[0-9a-f]{40}$/.test(x)); };
-const SEL = { launched: '0x8091f3bf', token: '0xfc0c546a', pool: '0x16f0115b', raised: '0xf0ea4bfc', target: '0x5114e975', deadline: '0x888ea120', roost: '0xb1c74769', name: '0x06fdde03', symbol: '0x95d89b41', meta: '0xc885044e', dawnAt: '0x9263f121', unlocked: '0x6b8fc1d6', launchedAt: '0xbf56b371', salt: '0xa64e41d3', cap: '0x58950c22' }, KEYS = Object.keys(SEL);
+const SEL = { launched: '0x8091f3bf', token: '0xfc0c546a', pool: '0x16f0115b', raised: '0xf0ea4bfc', target: '0x5114e975', deadline: '0x888ea120', roost: '0xb1c74769', name: '0x06fdde03', symbol: '0x95d89b41', meta: '0xc885044e', dawnAt: '0x9263f121', unlocked: '0x6b8fc1d6', launchedAt: '0xbf56b371', salt: '0xa64e41d3', cap: '0x58950c22', revenue: '0x3e9491a2' }, KEYS = Object.keys(SEL);      /* (revenue(): all the BNB the trading tax has sent the launcher for the buyers who waited; a launcher from before that was built has no such counter and does not answer) */
 const strOf = (r) => { try { const d = r.slice(2); return text(d, W(d, 0)); } catch (e) { return ''; } }, numOf = (r) => (r && r.length >= 66 ? N(r.slice(2, 66)) : 0n);
 let OURS = null, oursAt = 0, oursWait = null;
 const readOurs = async (S) => { const facs = ourFactories(); if (!facs.length) return [];
   const made = (await logsOf(PORTAL, [T_NEWLAUNCHER], Math.max(1, S.head - SPAN * DEPTH + 1), S.head)).map((l) => { const d = l.data.slice(2); return { launcher: A(W(d, 0)), fac: A(W(d, 1)), creator: A(W(d, 2)), block: l.b, ts: l.ts || Math.round(S.headTs - (S.head - l.b) * BLOCK_S) }; }).filter((m) => facs.includes(m.fac)).slice(-24);
   const res = await callMany(made.flatMap((m) => KEYS.map((k) => ({ to: m.launcher, data: SEL[k] })))), out = [];
   made.forEach((m, i) => { const g = (k) => res[i * KEYS.length + KEYS.indexOf(k)]; if (!g('target')) return; const launched = numOf(g('launched')) === 1n, salt = '0x' + (g('salt') || '').slice(2, 66).padStart(64, '0'), token = launched && g('token') ? A(g('token').slice(2, 66)) : tokenOfSalt(salt);
-    out.push({ ...m, launched, token, pool: launched && g('pool') ? A(g('pool').slice(2, 66)) : null, target: F(numOf(g('target'))), raised: F(numOf(g('raised'))), deadline: Number(numOf(g('deadline'))), roost: Number(numOf(g('roost'))), dawnAt: Number(numOf(g('dawnAt'))), unlocked: Number(numOf(g('unlocked'))) / 10000, launchedAt: Number(numOf(g('launchedAt'))), cap: F(numOf(g('cap'))),
+    out.push({ ...m, launched, token, pool: launched && g('pool') ? A(g('pool').slice(2, 66)) : null, target: F(numOf(g('target'))), raised: F(numOf(g('raised'))), deadline: Number(numOf(g('deadline'))), roost: Number(numOf(g('roost'))), dawnAt: Number(numOf(g('dawnAt'))), unlocked: Number(numOf(g('unlocked'))) / 10000, launchedAt: Number(numOf(g('launchedAt'))), cap: F(numOf(g('cap'))), pays: !!(g('revenue') && g('revenue').length >= 66), tax: g('revenue') && g('revenue').length >= 66 ? F(numOf(g('revenue'))) : 0,
       name: plain(strOf(g('name')), 40), symbol: plain(strOf(g('symbol')), 14).replace(/^\$+(?=[^$\s])/, ''), meta: plain(strOf(g('meta')), 200) }); });
   return out.filter((o) => o.name && o.symbol && o.target > 0); };
 const ours = async (S) => { if (OURS && Date.now() - oursAt < 8000) return OURS; if (!oursWait) oursWait = readOurs(S).then((o) => { OURS = o; oursAt = Date.now(); return o; }).finally(() => { oursWait = null; }); try { return await oursWait; } catch (e) { return OURS || []; } };
@@ -197,7 +197,7 @@ const mineOf = async (h, S) => { const a = bare(h); return (await ours(S)).find(
 /* (open: the price the pool opened at, the whole raise against the 38.2% of the supply it was seeded with, at the same figure for a BNB that the row's own price is counted in.
    A buyer's height after the launch is 1.618 × the unlocked part × price ÷ this: the page reads it here and never works it back from two readings taken seconds apart, which
    put it 4% out in rehearsal, 26 Nov 2026) */
-const withOurs = (row, o, usd) => ({ ...row, pool: 'flap_' + o.launcher, ours: { launcher: o.launcher, target: o.target, dawnAt: o.dawnAt * 1000, unlocked: o.unlocked, launchedAt: o.launchedAt * 1000, open: usd > 0 ? (o.target / (OUR_SUPPLY * POOL_SHARE)) * usd : null } });
+const withOurs = (row, o, usd) => ({ ...row, pool: 'flap_' + o.launcher, ours: { launcher: o.launcher, target: o.target, dawnAt: o.dawnAt * 1000, unlocked: o.unlocked, launchedAt: o.launchedAt * 1000, open: usd > 0 ? (o.target / (OUR_SUPPLY * POOL_SHARE)) * usd : null, pays: !!o.pays, tax: o.tax || 0 } });
 /* (what the launcher itself wrote: who bought in and for how much, who took their BNB back, who has claimed and what they received) */
 const ROUND = new Map();
 const roundOf = async (o, S) => { const was = ROUND.get(o.launcher); if (was && Date.now() - was.at < 6000) return was.v; const logs = await logsOf(o.launcher, [[T_CONTRIBUTED, T_REFUNDED, T_FLEW_EARLY, T_FLEW_DAWN]], Math.max(1, o.block - 2), S.head), who = new Map(), ins = [];
@@ -210,8 +210,13 @@ export const feed = async () => { const usd = await bnbUsd(); let S = await sea(
   if (mine.some((o) => o.launched && !S.by.has(o.token))) { SAID = null; SEA = null; seaAt = 0; S = await sea(); }
   const j = await feedCoin(), by = new Map(mine.map((o) => [o.token, o])), now = S.headTs;
   const pres = mine.filter((o) => !o.launched && (o.deadline > now || (o.raised > 0 && now - o.deadline < 21600))).sort((p, q) => q.ts - p.ts).map((o) => preRow(o, usd, now));      /* (still raising, or missed its target in the last six hours with BNB still to take back) */
-  const isles = [...pres, ...j.isles.map((r) => { const o = by.get(bare(r.id)); return o ? withOurs(r, o, usd) : r; })].slice(0, 24);
-  return { ...j, isles: isles.map((r, i) => ({ ...r, trend: i + 1, rank: i + 1, read: 0, both: false, up: null, lead: false })) }; };
+  /* (OUR OWN LAUNCHES STAND FIRST, 27 Nov 2026; Zac, of his $HODL standing eighteenth in the row: "i feel like the hodl coin should be what u land on on hodlisland.com/flap". The sea you land
+     on is its first island. Rounds still raising come first, newest first; then the coins launched through the house's own factory, newest launch first; then every other Flap launch by its
+     day's trading, as before. A coin's place among the trending is still what its trading says, whatever place it is shown in: `trend` is counted before ours are brought forward, and `rank`
+     is the place in the row. test/flap-order.mjs holds it) */
+  const rows = j.isles.map((r, i) => { const o = by.get(bare(r.id)); return { ...(o ? withOurs(r, o, usd) : r), trend: i + 1 }; }), mineFirst = rows.filter((r) => r.ours).sort((p, q) => q.ours.launchedAt - p.ours.launchedAt);
+  const isles = [...pres.map((r) => ({ ...r, trend: 0 })), ...mineFirst, ...rows.filter((r) => !r.ours)].slice(0, 24);
+  return { ...j, isles: isles.map((r, i) => ({ ...r, trend: r.trend || i + 1, rank: i + 1, read: 0, both: false, up: null, lead: false })) }; };
 export const island = async (pool) => { const S = await sea(), o = await mineOf(pool, S); if (o && !o.launched) return { at: Date.now(), isle: preRow(o, await bnbUsd(), S.headTs) }; if (!o) return islandCoin(pool); const j = await islandCoin('flap_' + o.token); return { ...j, isle: withOurs(j.isle, o, await bnbUsd()) }; };
 /* (a raise's own tape: every buy-in is a buy, at the price the pool will open at) */
 export const pulse = async (pool) => { const S = await sea(), o = await mineOf(pool, S); if (!o) return pulseCoin(pool); if (o.launched) return pulseCoin('flap_' + o.token); const usd = await bnbUsd(), R = await roundOf(o, S), open = o.target / (OUR_SUPPLY * POOL_SHARE);

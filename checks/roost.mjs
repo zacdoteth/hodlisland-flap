@@ -47,6 +47,8 @@ const STEPS = `(async () => {
   const rise = []; for (let i = 0; i < 12; i++) { await wait(1000); rise.push([Math.round((Date.now() - t0) / 1000), H.m ? +H.m.toFixed(3) : null, alt(), +H.rad.toFixed(3)]); } out.rise = rise; out.mid = state();
   // the key while waiting, and what it opens
   press(pump); await wait(1200); out.sheet = { kind: app.dataset.sheet || '', words: (document.querySelector('#sheet') || { innerText: '' }).innerText.replace(/\\s+/g, ' ').slice(0, 420), go: (document.querySelector('[data-bi-go]') || { textContent: '' }).textContent.trim() };
+  /* a press that is still down when the card is drawn again (it is, every second) must find its key still there: a key that is replaced under a finger gets no click */
+  { const key = document.querySelector('#sheet [data-act=amCancel]'), r = key.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 21, pointerType: 'touch', isPrimary: true, button: 0 }; key.dispatchEvent(new PointerEvent('pointerdown', o)); await wait(1350); const same = document.querySelector('#sheet [data-act=amCancel]') === key; key.dispatchEvent(new PointerEvent('pointerup', o)); await wait(1300); out.heldKey = { same, drawnAgainAfter: document.querySelector('#sheet [data-act=amCancel]') !== key }; }
   F.SHEETS.close(); await wait(600);
   // dawn
   for (let i = 0; i < 40 && Date.now() - t0 < 31500; i++) await wait(500); set({ ours: { launcher: '${LCH}', target: 3, launchedAt: t0, dawnAt: t0 + 30000, unlocked: 1 } }); await wait(2500); out.dawn = state(); out.heard = heard.slice();
@@ -56,6 +58,8 @@ const STEPS = `(async () => {
   press(pump); await wait(1300); out.buyAfter = { kind: app.dataset.sheet || '', number: ($('amV') || { textContent: '' }).textContent.trim() }; F.SHEETS.close(); await wait(500);
   // coming back to a launched coin one is in: found hanging
   F.STORE.set('raises', { ['${LCH}']: { t: 0.25, at: Date.now(), id, who: '${ME}' } }); const t1 = Date.now(); set({ ours: { launcher: '${LCH}', target: 3, launchedAt: t1 - 15000, dawnAt: t1 + 15000, unlocked: 0.691 } }); heard.length = 0; await V.arrive(); await wait(2500); out.back = state(); set({ ours: { launcher: '${LCH}', target: 3, launchedAt: t1 - 30000, dawnAt: t1 - 1000, unlocked: 1 } }); F.STORE.set('raises', { ['${LCH}']: { t: 0.25, at: Date.now(), id, who: '${ME}' } }); await V.arrive(); await wait(1500); out.heardBack = heard.slice();
+  // the flag never comes back down its mast while you are on the island: a reading older than the last one (the edge keeps copies) must not lower it
+  { F.STORE.set('raises', {}); set({ pre: { launcher: '${LCH}', target: 3, raised: 2.8, deadline: Date.now() + 3600e3, open: true } }); await V.arrive(); await wait(3200); const h1 = b.hoist; set({ pre: { launcher: '${LCH}', target: 3, raised: 0.5, deadline: Date.now() + 3600e3, open: true } }); await wait(2600); const h2 = b.hoist; const t2 = Date.now(); set({ ours: { launcher: '${LCH}', target: 3, launchedAt: t2, dawnAt: t2 + 30000, unlocked: 0.382 } }); await wait(3200); out.flag = { nearlyFull: +h1.toFixed(3), afterAStaleReading: +h2.toFixed(3), launched: +b.hoist.toFixed(3) }; }
   // a coin of ours as it really comes in: by the door every real coin comes in by, a million tokens where the sea's own islands count a billion
   { const n2 = Date.now(), row = { id: 'flap_0x' + '5'.repeat(36) + '7777', net: 'flap', pool: 'flap_${LCH}', dex: 'flap-pool-launch', ticker: 'UNIT', name: 'Unit', price: 0.0054973822, fdv: 5497.3822, mcap: 5497.3822, liq: 4200, created: n2 - 60000, ours: { launcher: '${LCH}', target: 3, launchedAt: n2, dawnAt: n2 + 300000, unlocked: 0.382, open: 0.0054973822 } };
     const isl = F.TAPE.REAL.adopt(row, (ms) => (ms - n2) / 60000, 0), rm = V.roostM({ id: isl.id, price: isl.price, facts: { price: isl.price, ours: isl.ours } }); out.million = { scale: isl.k, m: rm ? +rm.m.toFixed(4) : null }; }
@@ -83,6 +87,8 @@ for (const c of [{ name: 'a phone, 402 × 716', w: 402, h: 716 }]) {
   const S = o.sheet;
   say(S.kind === 'buyin' && /claim/i.test(S.go), `a press on CLAIM opens the claim (${S.kind || 'no sheet'}; the key "${S.go}")`);
   say(/now/i.test(S.words) && /wait|unlock/i.test(S.words) && /BNB\s+Testnet/i.test(S.words), `which says what a claim hands them now, what waiting hands them, and where this is ("${S.words.slice(0, 200)}")`);
+  say(!!o.heldKey && o.heldKey.same, `a key that is being pressed is not replaced under the finger when the card is drawn again (the same key after 1.35 s held: ${o.heldKey && o.heldKey.same})`);
+  say(!!o.heldKey && o.heldKey.drawnAgainAfter, `and the card goes on counting once the finger is up (drawn again: ${o.heldKey && o.heldKey.drawnAgainAfter})`);
   say(o.dawn.m !== null && Math.abs(o.dawn.m - 1.618) < 0.03, `all of it unlocked is 1.618× (${o.dawn.m})`);
   say(o.heard.filter((e) => e === 'launch').length === 1 && o.heard.indexOf('launch') <= o.heard.indexOf('launchedIn'), `the island's launch is said once, as it happens (${o.heard.join(' ')})`);
   say(o.heard.filter((e) => e === 'dawn').length === 1 && o.heard.indexOf('surfaced') < o.heard.indexOf('dawn'), `and the moment all of it is out is marked once, after the crossing (${o.heard.join(' ')})`);
@@ -94,6 +100,7 @@ for (const c of [{ name: 'a phone, 402 × 716', w: 402, h: 716 }]) {
   say(/^buy$/i.test(o.after.key) && o.sheetAfter === '', `the key is BUY again and the sheet is put away ("${o.after.key}", ${o.sheetAfter || 'no sheet'})`);
   say(o.buyAfter.kind === 'amount' && /^\$/.test(o.buyAfter.number), `and BUY on the launched coin is a buy like any other (${o.buyAfter.kind}, "${o.buyAfter.number}")`);
   say(o.back.hero === 'aloft' && !o.back.onPier && o.back.balloon && o.back.m > 1 && o.back.m < 1.3 && /claim/i.test(o.back.key), `coming back to a launched coin one is in finds them hanging there (${o.back.hero}, ${o.back.m}×, key "${o.back.key}")`);
+  say(!!o.flag && o.flag.nearlyFull > 0.8 && o.flag.afterAStaleReading >= o.flag.nearlyFull - 0.002 && o.flag.launched > 0.97, `the flag never comes back down its mast: nearly full ${o.flag && o.flag.nearlyFull}, after a stale reading ${o.flag && o.flag.afterAStaleReading}, launched ${o.flag && o.flag.launched}`);
   say(!!o.million && Math.abs(o.million.m - 0.618) < 0.01, `a coin of a million tokens, as every coin of ours is, hangs at 0.618× at its launch too: its opening price comes in over the island's scale as its price does (${o.million ? o.million.m + '×, the island counts 1 for the coin\'s ' + o.million.scale : 'not asked'})`);
 }
 console.log(bad.length ? `\nAFTER THE LAUNCH IS NOT RIGHT: ${bad.length} thing${bad.length > 1 ? 's' : ''}` : '\nafter the launch is right');
