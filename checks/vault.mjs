@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), soft = process.argv.includes('--soft');
-const LCH = '0x5227d90dd4e0526afd0ff181a765bc5614ae249b', ME = '0xabe0396eb93fff5b8cccef985bf4ca74d87e79e8';
+const LCH = '0x5227d90dd4e0526afd0ff181a765bc5614ae249b', PROC = '0x812abcf6e6d233129f7bcb59c5d950a35c8fafb8', ME = '0xabe0396eb93fff5b8cccef985bf4ca74d87e79e8';
 const STEPS = `(async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), F = window.__fuwari, out = {}, $ = (id) => document.getElementById(id), app = $('app');
   const wei = (t) => '0x' + (BigInt(Math.round(t * 1e9)) * 1000000000n).toString(16).padStart(64, '0'), asked = []; let part = 0.0041, ready = 0.0041, taken = 0, has = true;
@@ -37,6 +37,10 @@ const STEPS = `(async () => {
   part = 0.0041; ready = 0; taken = 0; await set(ours({ dawnAt: Date.now() + 200000, unlocked: 0.7 })); press($('rVault')); await wait(1600); out.before = { words: words().slice(0, 420), go: go() ? go().textContent.trim() : '', goOff: go() ? go().disabled : null }; F.SHEETS.close(); await wait(600);
   // 5. a wallet that was never in the round
   part = 0; ready = 0; taken = 0; await set(ours({})); press($('rVault')); await wait(1600); out.stranger = { words: words().slice(0, 420), go: !!go() }; F.SHEETS.close(); await wait(600);
+  // 5b. THE TAX ON ITS WAY: what waits at the coin's tax processor is said, with the key that brings it in; and tax still in coins is said when nothing waits
+  asked.length = 0; await set(ours({ proc: '${PROC}', wait: 0.0131, taxed: 564 })); press($('rVault')); await wait(1600); const bk = () => document.querySelector('#sheet [data-vt=bring]'); out.way = { words: words().slice(0, 520), bring: bk() ? bk().textContent.trim() : '', bringH: bk() ? Math.round(bk().getBoundingClientRect().height) : 0 };
+  if (bk()) press(bk()); for (let i = 0; i < 60 && !asked.find((q) => q.method === 'eth_sendTransaction'); i++) await wait(100); { const tx2 = asked.find((q) => q.method === 'eth_sendTransaction'); out.wayTx = tx2 ? tx2.params[0] : null; } await wait(1500); F.SHEETS.close(); await wait(600);
+  await set(ours({ proc: '${PROC}', wait: 0, taxed: 564 })); press($('rVault')); await wait(1600); out.taxed = { words: words().slice(0, 520), bring: !!bk() }; F.SHEETS.close(); await wait(600);
   // 6. no wallet at all: the vault is still told
   window.__shimWallet = null; await set(ours({})); press($('rVault')); await wait(1600); out.nowallet = { kind: app.dataset.sheet || '', words: words().slice(0, 420), go: !!go() }; F.SHEETS.close();
   return JSON.stringify(out);
@@ -60,6 +64,9 @@ for (const c of CASES) {
   const t = o.tx; if (say(!!t, `a press on it asks the wallet for a transaction (the key meanwhile: "${o.during}")`)) say(String(t.to).toLowerCase() === LCH && t.data === '0xe5225381' && BigInt(t.value || '0x0') === 0n, `to the launcher, collect(), no value (${t.to}, ${t.data}, ${t.value})`);
   say(/collected/i.test(o.after.words + ' ' + o.after.toast) && /0\.0041/.test(o.after.words + ' ' + o.after.toast) && o.after.goOff !== false, `afterwards it says what was collected and the key is spent ("${o.after.go}"; toast "${o.after.toast}")`);
   say(/0\.0041/.test(o.before.words) && o.before.goOff === true && /unlock/i.test(o.before.go), `before the unlock ends the part is said and the key waits ("${o.before.go}")`);
+  if (say(!!o.way, 'the tax on its way was looked at')) { say(/on its way/i.test(o.way.words) && /0\.0131/.test(o.way.words) && /BRING/i.test(o.way.bring) && o.way.bringH >= 44, `tax that is waiting at the coin's tax processor is said, with a key to bring it in ("${o.way.bring}", ${o.way.bringH} px)`);
+    say(!!o.wayTx && String(o.wayTx.to).toLowerCase() === PROC && o.wayTx.data === '0xe9c4a3ac' && BigInt(o.wayTx.value || '0x0') === 0n, `that key asks the wallet for one transaction: to the processor, dispatch(), no value (${o.wayTx && o.wayTx.to}, ${o.wayTx && o.wayTx.data})`);
+    say(!!o.taxed && /564/.test(o.taxed.words) && /next sale/i.test(o.taxed.words) && !o.taxed.bring, 'and tax still in coins is said, with no key, when nothing waits at the processor'); }
   say(!o.stranger.go && /waited/i.test(o.stranger.words), `a wallet that was never in the round is told who the vault pays ("${o.stranger.words.slice(-120)}")`);
   say(o.nowallet.kind === 'vault' && /0\.0123/.test(o.nowallet.words) && !o.nowallet.go && /wallet/i.test(o.nowallet.words), `and with no wallet at all the vault is still told ("${o.nowallet.words.slice(-110)}")`);
 }

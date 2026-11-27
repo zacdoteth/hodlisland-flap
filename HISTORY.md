@@ -29,3 +29,6 @@ The app's own repository is private (see the README: the island's 3D engine is n
 | 27 Nov 01:48 | `23c0bfc` | A coin that has just been raised: its island comes up out of the sea |
 | 27 Nov 02:00 | `1891b59` | The mint stays over the sea until the new island is set down under it, then clears on the empty water and the island comes up |
 | 27 Nov 02:04 | `3c32944` | The film's tools, the night's work order, and the judges' page with the island's birth |
+| 27 Nov 09:53 | `9fa36b3` | BUY on a launched coin is a real buy from its pool with the player's wallet, and whoever claims stays up at their height |
+| 27 Nov 10:04 | `1f0a614` | What the wallet holds is said at the caption's foot (YOU HOLD, in tBNB and as a multiple); the crowd's ring counts it at its true cost; the height follows the pool's own price the moment a buy is mined |
+| 27 Nov 10:24 | `9d0c406` | SELL back to the pool with a keypad for any amount, the tax's road read by the office (coins not yet sold, BNB waiting at the tax processor), and the vault's key that brings it in |

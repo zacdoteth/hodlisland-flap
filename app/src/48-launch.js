@@ -69,6 +69,40 @@ const LAUNCH = (() => {
   const ask = async (launcher, sel, value, step = () => {}) => { if (!/^0x[0-9a-f]{40}$/i.test(String(launcher))) throw fail('failed', 'lnFailed'); const { eth, acct } = await hands(step); step('sign'); const tx = await send(eth, acct, launcher, sel, value); step('sent'); const rc = await mined(eth, tx); if (!rc || rc.status !== '0x1') throw fail('failed', 'lnFailed'); step('mined'); return { tx, from: String(acct).toLowerCase() }; };
   /* (fill: the amount that is meant to finish the round goes a billionth of a BNB over. The launcher takes only what the round has room for and sends the rest straight back
      in the same transaction, so a round whose total was not a round number can never be left one wei short of its own launch by this page's arithmetic) */
+  /* THE POOL (27 Nov 2026). Once a round has launched, its coin
+     trades in an ordinary pool: the launch's own V2 pair against WBNB, made through the Portal. BUY there is a swap from the player's own wallet, test BNB in and the
+     coin out, through that pair's own router, with the coin's tax taken on the way (which is what fills THE VAULT). One transaction. What it will hand over is asked
+     of the router first (getAmountsOut), and the least it may hand over is 85% of that: the 3% tax and a move by someone else's trade fit inside it, and anything
+     worse the router itself refuses. The router is the one whose factory made the pair and whose WBNB is the pair's other side: both read from the chain and compared,
+     27 Nov. tokens: what reached the wallet, read from the receipt's own transfer */
+  const ROUTER = '0xd99d1c33f9fc3444f8101754abc46c52416550d1', WBNB64 = 'ae13d989dac2f0debff460ac112a837c89baa7cd'.padStart(64, '0'), T_MOVE = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+  const h64 = (n) => BigInt(n).toString(16).padStart(64, '0'), a64 = (a) => String(a).replace(/^0x/i, '').toLowerCase().padStart(64, '0'), tokenOk = (t) => /^0x[0-9a-f]{40}$/i.test(String(t));
+  L.outFor = async (token, tbnb) => { const eth = wallet(); if (!eth || !tokenOk(token) || !(tbnb > 0)) return null;
+    try { const r = await eth.request({ method: 'eth_call', params: [{ to: ROUTER, data: '0xd06ca61f' + h64(wei(tbnb)) + h64(64) + h64(2) + WBNB64 + a64(token) }, 'latest'] }); return r && r.length >= 2 + 64 * 4 ? BigInt('0x' + r.slice(2 + 64 * 3, 2 + 64 * 4)) : null; } catch (e) { return null; } };
+  L.swap = async (token, tbnb, step = () => {}) => { if (!tokenOk(token) || !(tbnb > 0)) throw fail('failed', 'lnFailed'); const { eth, acct } = await hands(step), out = await L.outFor(token, tbnb); if (!out) throw fail('failed', 'swNoQuote');
+    step('sign'); const data = '0xb6f9de95' + h64((out * 85n) / 100n) + h64(128) + a64(acct) + h64(Math.floor(Date.now() / 1000) + 1200) + h64(2) + WBNB64 + a64(token);
+    const tx = await send(eth, acct, ROUTER, data, wei(tbnb)); step('sent'); const rc = await mined(eth, tx); if (!rc || rc.status !== '0x1') throw fail('failed', 'lnFailed');
+    let got = 0n; for (const l of rc.logs || []) if (l.topics && l.topics[0] === T_MOVE && String(l.address).toLowerCase() === String(token).toLowerCase() && l.topics[2] && l.topics[2].slice(-40).toLowerCase() === String(acct).slice(2).toLowerCase()) got += BigInt(l.data);
+    step('mined'); return { tx, from: String(acct).toLowerCase(), tokens: Number((got > 0n ? got : (out * 97n) / 100n) / 1000000000000n) / 1e6 }; };
+  /* (and the way back: the coin to the pool for BNB. The router must first be allowed to take the coin, which is the coin's own approve, for the amount being sold and
+     no more, asked each time it is short; then one swap, the 5% tax taken on the way. What the sale will hand over is asked first and 75% of that is the least it may:
+     the tax, and the coin's own sale of the tax it has collected, which goes in ahead in the same transaction, fit inside. bnb: what reached the wallet, read from the
+     receipt (the router's own unwrapping of the WBNB). held: what the wallet holds of the coin, asked of the coin itself) */
+  const W_OUT = '0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65', tw = (n) => BigInt(Math.floor(n * 1e6)) * 1000000000000n;
+  L.held = async (token) => { const eth = wallet(); if (!eth || !tokenOk(token)) return null; try { const a = (await eth.request({ method: 'eth_accounts' }))[0] || (await eth.request({ method: 'eth_requestAccounts' }))[0]; if (!a) return null; const r = await eth.request({ method: 'eth_call', params: [{ to: token, data: '0x70a08231' + a64(a) }, 'latest'] }); return r && r.length >= 66 ? Number(BigInt(r) / 1000000000000n) / 1e6 : null; } catch (e) { return null; } };
+  L.backFor = async (token, tokens) => { const eth = wallet(); if (!eth || !tokenOk(token) || !(tokens > 0)) return null;
+    try { const r = await eth.request({ method: 'eth_call', params: [{ to: ROUTER, data: '0xd06ca61f' + h64(tw(tokens)) + h64(64) + h64(2) + a64(token) + WBNB64 }, 'latest'] }); return r && r.length >= 2 + 64 * 4 ? BigInt('0x' + r.slice(2 + 64 * 3, 2 + 64 * 4)) : null; } catch (e) { return null; } };
+  L.sell = async (token, tokens, all, step = () => {}) => { if (!tokenOk(token) || !(tokens > 0)) throw fail('failed', 'lnFailed'); const { eth, acct } = await hands(step), call = (to, data) => eth.request({ method: 'eth_call', params: [{ to, data }, 'latest'] });
+    let amt = tw(tokens); if (all) { try { const r = await call(token, '0x70a08231' + a64(acct)); if (r && r.length >= 66 && BigInt(r) > 0n) amt = BigInt(r); } catch (e) {} } if (!(amt > 0n)) throw fail('failed', 'lnFailed');
+    let allowed = 0n; try { const r = await call(token, '0xdd62ed3e' + a64(acct) + a64(ROUTER)); if (r && r.length >= 66) allowed = BigInt(r); } catch (e) {}
+    if (allowed < amt) { step('allow'); const t0 = await send(eth, acct, token, '0x095ea7b3' + a64(ROUTER) + h64(amt), 0n), r0 = await mined(eth, t0); if (!r0 || r0.status !== '0x1') throw fail('failed', 'lnFailed'); }
+    let out = 0n; try { const r = await call(ROUTER, '0xd06ca61f' + h64(amt) + h64(64) + h64(2) + a64(token) + WBNB64); if (r && r.length >= 2 + 64 * 4) out = BigInt('0x' + r.slice(2 + 64 * 3, 2 + 64 * 4)); } catch (e) {} if (!(out > 0n)) throw fail('failed', 'swNoQuote');
+    step('sign'); const data = '0x791ac947' + h64(amt) + h64((out * 75n) / 100n) + h64(160) + a64(acct) + h64(Math.floor(Date.now() / 1000) + 1200) + h64(2) + a64(token) + WBNB64;
+    const tx = await send(eth, acct, ROUTER, data, 0n); step('sent'); const rc = await mined(eth, tx); if (!rc || rc.status !== '0x1') throw fail('failed', 'lnFailed');
+    let got = 0n; for (const l of rc.logs || []) if (l.topics && l.topics[0] === W_OUT && String(l.address).toLowerCase() === '0x' + WBNB64.slice(24) && l.topics[1] && l.topics[1].slice(-40).toLowerCase() === ROUTER.slice(2)) got += BigInt(l.data);
+    step('mined'); return { tx, from: String(acct).toLowerCase(), tokens: Number(amt / 1000000000000n) / 1e6, bnb: Number((got > 0n ? got : (out * 95n) / 100n) / 1000000000n) / 1e9 }; };
+  /* (dispatch(): the tax processor's own open door. It sends the BNB that is waiting there to the launch's slots, the launcher's among them: THE TAX ON ITS WAY, api/_flap.mjs) */
+  L.dispatch = (proc, step) => ask(proc, '0xe9c4a3ac', 0n, step);
   L.buyIn = (launcher, tbnb, step, fill) => ask(launcher, '0xd7bb99ba', wei(tbnb) + (fill ? 1000000000n : 0n), step); L.claim = (launcher, step) => ask(launcher, '0x2c2e3abf', 0n, step); L.refund = (launcher, step) => ask(launcher, '0x590e1ae3', 0n, step); L.collect = (launcher, step) => ask(launcher, '0xe5225381', 0n, step);
   /* WHAT THE WALLET HOLDS, for the desk (THE DESK ON A RAISING ISLAND, 41-sheets.js): asked of the wallet itself, read and nothing more. Without `ask` not a word is shown to
      the player: a wallet that has not met this page answers with no account, and that is said back ({ off }); one on another chain says so ({ wrong }); a browser with no

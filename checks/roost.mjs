@@ -12,7 +12,8 @@
 //   dawn           all of it unlocked is 1.618×, and the moment it is all out is marked once, for one who watched it come (never on arriving at a coin already unlocked)
 //   the key        while they wait, BUY is CLAIM: a press opens what a claim would hand them now and what waiting hands them; the gold key asks the wallet for one
 //                  transaction, to the launcher, fly(), no value
-//   claimed        the balloon is let go and they come back to the planks; the device remembers it; the key is BUY again; a second claim is not offered
+//   claimed        a claim is not a sale: they hold the coin, so they stay where they hang with their balloon (27 Nov; ?claimed=down is the parachute it had); the
+//                  device remembers it; the key is BUY again; a second claim is not offered
 //   coming back    arriving on a launched coin one has bought in to finds them hanging there, not on the planks
 // The page here has no office and no chain: one island of the sample sea is marked as raising and then as launched at the harbour's door, and the wallet is a stand-in
 // that keeps what it was asked (?wallet=shim). GPU on a Mac by default; --soft is software WebGL2.
@@ -54,7 +55,7 @@ const STEPS = `(async () => {
   for (let i = 0; i < 40 && Date.now() - t0 < 31500; i++) await wait(500); set({ ours: { launcher: '${LCH}', target: 3, launchedAt: t0, dawnAt: t0 + 30000, unlocked: 1 } }); await wait(2500); out.dawn = state(); out.heard = heard.slice();
   // the claim
   asked.length = 0; press(pump); await wait(1200); const go = document.querySelector('[data-bi-go]'); if (go) go.click(); await wait(600); const tx = asked.find((q) => q.method === 'eth_sendTransaction'); out.claim = { tx: tx ? tx.params[0] : null };
-  for (let i = 0; i < 120 && !(V.phase === 'idle' && H.state === 'pier'); i++) await wait(100); await wait(1200); out.after = state(); out.keptAfter = (F.STORE.s.raises || {})['${LCH}'] || null; out.sheetAfter = app.dataset.sheet || '';
+  for (let i = 0; i < 120 && !(V.phase === 'idle' && V.kept && !V.busy); i++) await wait(100); await wait(1200); out.after = state(); out.keptUp = !!V.kept; out.mAfter = +(+H.m).toFixed(4); out.keptAfter = (F.STORE.s.raises || {})['${LCH}'] || null; out.sheetAfter = app.dataset.sheet || '';
   press(pump); await wait(1300); out.buyAfter = { kind: app.dataset.sheet || '', number: ($('amV') || { textContent: '' }).textContent.trim() }; F.SHEETS.close(); await wait(500);
   // coming back to a launched coin one is in: found hanging
   F.STORE.set('raises', { ['${LCH}']: { t: 0.25, at: Date.now(), id, who: '${ME}' } }); const t1 = Date.now(); set({ ours: { launcher: '${LCH}', target: 3, launchedAt: t1 - 15000, dawnAt: t1 + 15000, unlocked: 0.691 } }); heard.length = 0; await V.arrive(); await wait(2500); out.back = state(); set({ ours: { launcher: '${LCH}', target: 3, launchedAt: t1 - 30000, dawnAt: t1 - 1000, unlocked: 1 } }); F.STORE.set('raises', { ['${LCH}']: { t: 0.25, at: Date.now(), id, who: '${ME}' } }); await V.arrive(); await wait(1500); out.heardBack = heard.slice();
@@ -95,7 +96,8 @@ for (const c of [{ name: 'a phone, 402 × 716', w: 402, h: 716 }]) {
   say(!(o.heardBack || []).includes('dawn') && !(o.heardBack || []).includes('launch'), `neither is said again on arriving at a coin already launched and unlocked (${(o.heardBack || []).join(' ') || 'nothing heard'})`);
   const t = o.claim.tx;
   if (say(!!t, 'the claim\'s gold key asks the wallet for a transaction')) { say(String(t.to).toLowerCase() === LCH && t.data === '0x2c2e3abf' && BigInt(t.value || '0x0') === 0n, `to the launcher, fly(), no value (${t.to}, ${t.data}, ${t.value})`); }
-  say(o.after.hero === 'pier' && o.after.onPier && !o.after.balloon && o.after.phase === 'idle', `claimed, they are back on the planks and the balloon is gone (${o.after.hero}, balloon ${o.after.balloon}, ${o.after.phase})`);
+  say(o.after.hero === 'aloft' && !o.after.onPier && o.after.balloon && o.after.phase === 'idle' && o.keptUp, `claimed, they hold the coin: they stay where they hang, with their balloon (${o.after.hero}, balloon ${o.after.balloon}, ${o.after.phase}, at ${o.mAfter}×)`);
+  say(Math.abs(o.mAfter - 1.618) < 0.02, `and at the height they had: a whole share claimed after the unlock is 1.618× (${o.mAfter}×)`);
   say(!!o.keptAfter && o.keptAfter.flown === true, `the device remembers the claim (${JSON.stringify(o.keptAfter)})`);
   say(/^buy$/i.test(o.after.key) && o.sheetAfter === '', `the key is BUY again and the sheet is put away ("${o.after.key}", ${o.sheetAfter || 'no sheet'})`);
   say(o.buyAfter.kind === 'amount' && /^\$/.test(o.buyAfter.number), `and BUY on the launched coin is a buy like any other (${o.buyAfter.kind}, "${o.buyAfter.number}")`);

@@ -32,14 +32,14 @@ These are stills from the film. Its launch scenes were filmed on a copy of BNB T
 - Two choices that make it hold. The BNB goes through Flap's MARKETING slot to the Launcher itself, not the DIVIDEND slot, because the dividend tracker would pay nothing to the 61.8% still waiting in the Launcher. And what early leavers forfeit is paid at the end, not as it happens, so that one stake split across many wallets earns exactly what it would have as one.
 - The app shows all of it as one height: a buyer hangs at 0.618× of what they paid at the launch, under the water line, and rises every second to 1.618×.
 
-**2. A complete launch, and the source.** $HODL is a tax token launched on BNB Testnet from this app on 27 Nov 2026 (the two transactions are linked above). The Launcher, the Launcher Factory and their tests are here in full, under [`contracts/`](contracts); the page's own launch code is under [`app/`](app).
+**2. A complete launch, and the source.** $HODL is a tax token launched on BNB Testnet from this app on 27 Nov 2026 (its three transactions are linked below). The Launcher, the Launcher Factory and their tests are here in full, under [`contracts/`](contracts); the page's own launch code is under [`app/`](app).
 
 **3. Launcher UI and Vault UI.**
 
 | | Where |
 |---|---|
-| **Launcher UI**: make a round, buy in, the launch, claim, take back | **https://hodlisland.com/flap**: the mint (New coin), the BUY desk on a raising island, the claim card |
-| **Vault UI**: the BNB the trading tax pays those who waited (what has arrived, your part, Collect) | **https://hodlisland.com/flap**: the gold **vault** key on the rail of any island launched through our factory (the page lands on $HODL). One card: what the tax has paid in, where the tax goes, your wallet's part read from the Launcher (`bnbAtDawn`, `collectable`, `collected`), and COLLECT, which sends `collect()`. Code: [`app/excerpts/the-vault.js`](app/excerpts/the-vault.js), [`app/src/48-launch.js`](app/src/48-launch.js) |
+| **Launcher UI**: make a round, buy in, the launch, claim, take back, and trade the launched coin | **https://hodlisland.com/flap**: the mint (New coin), the BUY desk on a raising island, the claim card; and after the launch BUY and SELL trade the coin's own pool from the player's wallet, at the same desk, in tBNB and in the coin |
+| **Vault UI**: the BNB the trading tax pays those who waited (what has arrived, your part, Collect) | **https://hodlisland.com/flap**: the gold **vault** key on the rail of any island launched through our factory (the page lands on $HODL). One card: what the tax has paid in, where the tax goes, the tax that is still on its way (the coins of tax not yet sold, and the BNB waiting at the coin's tax processor, with **BRING IT IN**, which sends the processor's open `dispatch()`), your wallet's part read from the Launcher (`bnbAtDawn`, `collectable`, `collected`), and COLLECT, which sends `collect()`. Code: [`app/excerpts/the-vault.js`](app/excerpts/the-vault.js), [`app/src/48-launch.js`](app/src/48-launch.js) |
 
 ## See it in two minutes
 
@@ -63,10 +63,10 @@ A wallet on BNB Testnet is needed for steps 2, 4 and 6. Looking needs nothing.
 | [`app/src/48-launch.js`](app/src/48-launch.js) | Everything the page does on the chain: the wallet, the search for a salt whose address ends `7777`, `Portal.newLauncher`, and the Launcher's `contribute()`, `fly()`, `refund()` |
 | [`app/src/47-mint.js`](app/src/47-mint.js) | The mint: name a coin, hold to strike it, choose its round, raise it |
 | [`app/api/_flap.mjs`](app/api/_flap.mjs) | The reading of the chain: the Portal's launch log, each pool's reserves and trades, each coin's transfers, and each of our Launchers' state, answered in the shapes the app's islands are made of |
-| [`app/excerpts/buy-desk-and-claim.js`](app/excerpts/buy-desk-and-claim.js) | The buy desk on an island that is still raising, and the claim card |
+| [`app/excerpts/buy-desk-and-claim.js`](app/excerpts/buy-desk-and-claim.js) | The buy desk on an island that is still raising, the same desk on a launched coin (a buy from its pool, and the sale back to it, with a keypad for any amount), and the claim card |
 | [`app/excerpts/launch-verbs.js`](app/excerpts/launch-verbs.js) | The buy-in, the wait on the planks, the lift-off at the launch, the height while a share unlocks, the claim |
 | [`app/excerpts/the-island-rises.js`](app/excerpts/the-island-rises.js) | A raised coin's island coming up out of the sea |
-| [`app/excerpts/the-vault.js`](app/excerpts/the-vault.js) | The vault: what the trading tax has paid the holders, a wallet's part, COLLECT |
+| [`app/excerpts/the-vault.js`](app/excerpts/the-vault.js) | The vault: what the trading tax has paid the holders, the tax still on its way and the key that brings it in, a wallet's part, COLLECT |
 | [`checks/`](checks) | The checks each of those was built against |
 | [`HISTORY.md`](HISTORY.md) | What was committed on the hackathon's day, and when |
 
@@ -95,6 +95,8 @@ That is why a buyer is worth 0.618 of what they paid at the launch and 1.618 at 
 | Every Flap launch as an island | [`app/api/_flap.mjs`](app/api/_flap.mjs) reads the Portal's launch log, each pool's reserves and trades and each coin's transfers; a BNB is counted at the Portal's own figure |
 | Our rounds | The same file reads each Launcher's state and log: a round still raising is an island priced at what its pool will open at; after the launch, every buyer hangs at what the Launcher would hand them that second |
 | Buy in, claim, take back | The Launcher's own `contribute()`, `fly()`, `refund()`, one transaction each from the player's wallet |
+| Trade a launched coin | The pair the launch made is an ordinary V2 pair against WBNB, so the page trades it through that pair's own router (its `factory()` is the pair's and its `WETH()` is the pair's other side, both read from the chain and compared): `swapExactETHForTokensSupportingFeeOnTransferTokens` to buy, and the coin's `approve` for the amount sold and then `swapExactTokensForETHSupportingFeeOnTransferTokens` to sell. `getAmountsOut` is asked first, and the least the trade may hand over is 85% of it on a buy and 75% on a sale (the tax, and the coin's own sale of its collected tax, fit inside) |
+| The tax's road to the vault | Found by trying it against the real contracts: a trade's tax is taken in the coin and stands in the coin's own account; the next sale turns it into BNB at the coin's tax processor (`taxProcessor()`); there it waits (`marketQuoteBalance()`) until `dispatch()` is called, which anyone may; only then is it in the Launcher (`revenue()`). [`app/api/_flap.mjs`](app/api/_flap.mjs) reads all three, the vault's card says them, and its key sends `dispatch()` |
 
 No key is in the page, and nothing is signed in it. The wallet in the browser signs, and it is asked once for each thing.
 
@@ -129,17 +131,19 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 - [`checks/buyin.mjs`](checks/buyin.mjs): ten cases of the buy-in with a stand-in wallet that keeps what it was asked: the transaction's address, selector and wei; the keys under a huge wallet, a small one, a capped round; a wallet that has not connected; no wallet at all.
 - [`checks/roost.mjs`](checks/roost.mjs): the launch, the height each second against `1.618 × unlocked`, the crossing of the line, the claim's transaction, coming back, and a coin of a million tokens read through the door real coins come in by.
 - [`checks/mint-check.js`](checks/mint-check.js): the strike and the raise, by real presses.
-- [`checks/vault.mjs`](checks/vault.mjs): the vault's key only on our own launches, its card, a wallet's part, `collect()` with no value to the Launcher, the unlock not yet over, a wallet that was never in the round, no wallet at all. [`checks/flap-order.mjs`](checks/flap-order.mjs): the Launches sea's order, asked of the real testnet.
+- [`checks/vault.mjs`](checks/vault.mjs): the vault's key only on our own launches, its card, a wallet's part, `collect()` with no value to the Launcher, the unlock not yet over, a wallet that was never in the round, tax on its way and `dispatch()` to the processor, no wallet at all. [`checks/flap-order.mjs`](checks/flap-order.mjs): the Launches sea's order, asked of the real testnet.
 - [`checks/born.js`](checks/born.js): the island set down under the water, held a beat, raised without ever sinking back, at rest inside six seconds. [`checks/coin-move.js`](checks/coin-move.js): the struck coin drawn on the anvil whatever page it was last on.
 - The whole journey, on a copy of BNB Testnet with the real Portal and the factory above: the mint (418,436 gas), a buy-in of the whole round and the launch in that same transaction (4.54M gas), the height read against the Launcher's own figure three times on the way up (0.648 against its 0.648, 0.810 against 0.808, 1.041 against 1.045), a claim past the line (258,260 gas); and again with the whole unlock waited out and the claim made at the end (all 618,000 tokens of the share handed over).
+- After the launch, on a copy of BNB Testnet with the real $HODL pool, Launcher and Flap's own tax processor, as the wallet that launched it and as a wallet that was never in the round: found hanging at 1.618× after the claim; a buy of 0.162 tBNB for 20,159 coins through the router (256,329 gas), up to 1.77× at once; a first buy by the other wallet (0.099 tBNB, handed its balloon and lifted); a quarter sold (162,880 coins for 1.0007 tBNB); 1,500 typed on the keypad and sold; the other wallet's whole holding sold, with the approval first (49,195 and 641,767 gas, the coin selling its collected tax in that same transaction); then 0.01308 tBNB waiting at the processor, BRING IT IN (`dispatch()`, 155,074 gas), and the vault at 0.0181 tBNB.
 - **Made for real on BNB Testnet on 27 Nov 2026**, from the live site with the demo wallet: the mint's transaction, the buy-in that filled the round and launched $HODL in the same transaction, and the claim at the end of the unlock (the three links in the table above).
 - Asked of the real testnet with nothing sent: the mint's own transaction through the factory above would go through (446,294 gas).
 
 ## What is not done
 
-- After a launch, BUY on that coin is play money like any coin on the sea: trading a launched token through the Portal is not wired here.
+- What a wallet holds after the launch is known to the page from the device it claimed or bought on (the round it was in, each buy and sale made there). The same wallet in another browser starts on the planks until it buys there; the office's own figure for a wallet's cost counts its pool trades and not what it claimed.
+- A very small amount of collected tax did not convert at the next sale in rehearsal (100 coins stayed through one sale; 8,244 converted at the next): the coin's own threshold, which the page does not read.
 - A capped round was checked with a stand-in wallet, not on the copy of the chain.
-- Nobody has traded $HODL's pool yet, so no tax has arrived and its vault stands at 0. COLLECT was rehearsed against the real $HODL Launcher on a copy of the chain (0.02 BNB sent to it as tax would be: the page read it, collected it, 152,095 gas), not yet made on the testnet itself.
+- As this is written nobody has traded $HODL's pool on the testnet itself, so no tax has arrived there and its vault stands at 0. The buy, the sale, the dispatch and COLLECT were each made against the real $HODL contracts on a copy of the chain (the figures are above; COLLECT, 152,095 gas), not yet on the testnet itself.
 - The sea is read from a public node, which keeps about three days of logs (the office reads back 540,000 blocks). A launch older than that leaves the Launches sea, and a round that missed its target leaves it six hours after it closed. An archive node or an indexer behind the office would keep them; the launch's own transactions are on the chain either way.
 
 ## Rights
