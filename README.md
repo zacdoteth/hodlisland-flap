@@ -8,7 +8,7 @@ Live: **https://hodlisland.com/flap** (BNB Testnet, test BNB, nothing here is re
 
 **The film (2 min 25 s):** [watch or download](https://github.com/zacdoteth/hodlisland-flap/releases/download/film/hodl-island-film.mp4)
 
-**A complete launch made from this app on BNB Testnet, 27 Nov 2026: $HODL.** [The round is made](https://testnet.bscscan.com/tx/0xe15f5b937275a5bd9851215ffbcf36bc6c2a2b0beb2c1c7858ec9d2400f3598b) through `Portal.newLauncher`, and [the buy-in that fills it launches the token](https://testnet.bscscan.com/tx/0x992185419de08c679c34ecff0c0cef8df7558ec1131956b8287616e8af449900) in the same transaction. Launcher [`0xc10302d6…30f9`](https://testnet.bscscan.com/address/0xc10302d6c3c08cb20320e6eb4a29caee46bd30f9), token [`0x6d2a218e…7777`](https://testnet.bscscan.com/address/0x6d2a218eab55f9ea0092293bff14f569d1b47777).
+**A complete launch made from this app on BNB Testnet, 27 Nov 2026: $HODL.** [The round is made](https://testnet.bscscan.com/tx/0xe15f5b937275a5bd9851215ffbcf36bc6c2a2b0beb2c1c7858ec9d2400f3598b) through `Portal.newLauncher`, and [the buy-in that fills it launches the token](https://testnet.bscscan.com/tx/0x992185419de08c679c34ecff0c0cef8df7558ec1131956b8287616e8af449900) in the same transaction, and [the claim at the end of the unlock](https://testnet.bscscan.com/tx/0xd10323d4f07647b87f36887ea1428541f5ada8a25547f56bd96641de2be24bb3) hands over the whole share. Launcher [`0xc10302d6…30f9`](https://testnet.bscscan.com/address/0xc10302d6c3c08cb20320e6eb4a29caee46bd30f9), token [`0x6d2a218e…7777`](https://testnet.bscscan.com/address/0x6d2a218eab55f9ea0092293bff14f569d1b47777).
 
 | | |
 |---|---|
@@ -109,6 +109,7 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 | **A complete launch made from this app**, 27 Nov 2026 | **$HODL**. Launcher [`0xc10302d6c3c08cb20320e6eb4a29caee46bd30f9`](https://testnet.bscscan.com/address/0xc10302d6c3c08cb20320e6eb4a29caee46bd30f9), token [`0x6d2a218eab55f9ea0092293bff14f569d1b47777`](https://testnet.bscscan.com/address/0x6d2a218eab55f9ea0092293bff14f569d1b47777), pool `0x0507e17ace545bc32d2f4c26ce42c7bd654b40dc` |
 | 1. The round is made | `Portal.newLauncher`, 0.005 tBNB, 498,121 gas: [`0xe15f5b93…f3598b`](https://testnet.bscscan.com/tx/0xe15f5b937275a5bd9851215ffbcf36bc6c2a2b0beb2c1c7858ec9d2400f3598b) |
 | 2. The buy-in that fills it launches it | `contribute()`, 2.81 tBNB, 4,373,690 gas, the token launched in this same transaction: [`0x99218541…449900`](https://testnet.bscscan.com/tx/0x992185419de08c679c34ecff0c0cef8df7558ec1131956b8287616e8af449900) |
+| 3. The claim at the end of the unlock | `fly()`, 256,037 gas, all 618,000 tokens of the share to the buyer: [`0xd10323d4…e24bb3`](https://testnet.bscscan.com/tx/0xd10323d4f07647b87f36887ea1428541f5ada8a25547f56bd96641de2be24bb3) |
 
 ## What is new, and what was here before
 
@@ -131,7 +132,7 @@ No key is in the page, and nothing is signed in it. The wallet in the browser si
 - [`checks/vault.mjs`](checks/vault.mjs): the vault's key only on our own launches, its card, a wallet's part, `collect()` with no value to the Launcher, the unlock not yet over, a wallet that was never in the round, no wallet at all. [`checks/flap-order.mjs`](checks/flap-order.mjs): the Launches sea's order, asked of the real testnet.
 - [`checks/born.js`](checks/born.js): the island set down under the water, held a beat, raised without ever sinking back, at rest inside six seconds. [`checks/coin-move.js`](checks/coin-move.js): the struck coin drawn on the anvil whatever page it was last on.
 - The whole journey, on a copy of BNB Testnet with the real Portal and the factory above: the mint (418,436 gas), a buy-in of the whole round and the launch in that same transaction (4.54M gas), the height read against the Launcher's own figure three times on the way up (0.648 against its 0.648, 0.810 against 0.808, 1.041 against 1.045), a claim past the line (258,260 gas); and again with the whole unlock waited out and the claim made at the end (all 618,000 tokens of the share handed over).
-- **Made for real on BNB Testnet on 27 Nov 2026**, from the live site with the demo wallet: the mint's transaction and the buy-in that filled the round and launched $HODL in the same transaction (the two links in the table above).
+- **Made for real on BNB Testnet on 27 Nov 2026**, from the live site with the demo wallet: the mint's transaction, the buy-in that filled the round and launched $HODL in the same transaction, and the claim at the end of the unlock (the three links in the table above).
 - Asked of the real testnet with nothing sent: the mint's own transaction through the factory above would go through (446,294 gas).
 
 ## What is not done
